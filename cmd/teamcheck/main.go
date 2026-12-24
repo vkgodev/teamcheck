@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
 	"log"
 	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/vkgodev/teamcheck/internal/config"
+	"github.com/vkgodev/teamcheck/internal/database/postgres"
 	"github.com/vkgodev/teamcheck/internal/logger"
 )
 
@@ -24,4 +28,15 @@ func main() {
 		os.Exit(1)
 	}
 	slog.SetDefault(appLogger)
+
+	ctxG, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	// Postgres
+	pool, err := postgres.NewPool(ctxG, cfg.Postgres)
+	if err != nil {
+		appLogger.Error("Error initializing database", "err", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
 }
