@@ -29,14 +29,23 @@ func main() {
 	}
 	slog.SetDefault(appLogger)
 
-	ctxG, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	// Postgres
-	pool, err := postgres.NewPool(ctxG, cfg.Postgres)
+	pool, err := postgres.NewPool(ctx, cfg.Postgres)
 	if err != nil {
 		appLogger.Error("Error initializing database", "err", err)
 		os.Exit(1)
 	}
 	defer pool.Close()
+
+	txManager := postgres.NewTxManager(pool)
+	_ = txManager
+
+	appLogger.Info("teamcheck initialized", "http_addr", cfg.HTTP.Addr)
+
+	<-ctx.Done()
+	appLogger.Info("shutting down")
+
 }

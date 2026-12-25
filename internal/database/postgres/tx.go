@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -39,7 +40,10 @@ func (m *TxManager) WithinTx(ctx context.Context, fn func(ctx context.Context) e
 	txCtx := context.WithValue(ctx, txKey{}, tx)
 
 	if err := fn(txCtx); err != nil {
-		if rbErr := tx.Rollback(ctx); rbErr != nil {
+		rbCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+
+		if rbErr := tx.Rollback(rbCtx); rbErr != nil {
 			return errors.Join(err, fmt.Errorf("rollback tx: %w", rbErr))
 		}
 		return err

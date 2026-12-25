@@ -7,7 +7,7 @@ import (
 
 type JWTConfig struct {
 	Secret          string        `env:"JWT_SECRET" env-required:"true"`
-	Issuer          string        `env:"JWT_ISSUER" envDefault:"iplatform-auth"`
+	Issuer          string        `env:"JWT_ISSUER" envDefault:"teamcheck-auth"`
 	AccessTokenTTL  time.Duration `env:"ACCESS_TOKEN_TTL" envDefault:"15m"`
 	RefreshTokenTTL time.Duration `env:"REFRESH_TOKEN_TTL" envDefault:"168h"`
 }
